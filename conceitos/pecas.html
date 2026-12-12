@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opções da peça de ouro · Dr. Malcolm Spercel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#14060A;color:#F6EDE6;font:400 16px/1.55 Manrope,system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 70% at 72% 10%,#3B1322 0%,#2B0D17 36%,#14060A 76%)}
+header{max-width:1240px;margin:0 auto;padding:36px 5vw 6px}
+header a{color:#E2C07A;font-weight:600;font-size:14px;text-decoration:none}
+h1{font:400 clamp(36px,5vw,60px)/1 Gloock,serif;letter-spacing:-.025em;margin-top:18px}
+header p{color:#CDB7AE;max-width:60ch;margin-top:12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;max-width:1240px;margin:0 auto;padding:26px 5vw 64px}
+.op{border-radius:26px;background:rgba(246,237,230,.05);border:1px solid rgba(246,237,230,.12);overflow:hidden}
+.op canvas{display:block;width:100%;aspect-ratio:1/1}
+.op div{padding:2px 22px 24px}
+.op b{font:600 13px Manrope,sans-serif;color:#E2C07A}
+.op h2{font:400 30px/1.05 Gloock,serif;letter-spacing:-.015em;margin:6px 0 8px}
+.op p{color:#CDB7AE;font-size:15px}
+</style>
+<script type="importmap">{"imports":{"three":"./js/three.module.min.js","three/addons/":"./js/addons/"}}</script>
+</head>
+<body>
+<header>
+  <a href="./">Ver os três conceitos do site</a>
+  <h1>Opções para a peça de ouro</h1>
+  <p>Cada uma tem uma história por trás. Todas usam o mesmo visual do site, vinho e ouro; só muda a peça que gira e acompanha a rolagem.</p>
+</header>
+<main class="grade">
+  <article class="op"><canvas data-op="pedra" aria-hidden="true"></canvas><div><b>Opção 1</b><h2>A beleza já está na pedra</h2><p>Michelangelo escreveu que a escultura já existe dentro do mármore: o artista só tira o que sobra. No site, a pedra vai se abrindo com a rolagem e revela o ouro.</p></div></article>
+  <article class="op"><canvas data-op="aurea" aria-hidden="true"></canvas><div><b>Opção 2</b><h2>Proporção áurea</h2><p>A espiral do número 1,618, presente na arte desde a Grécia antiga. Símbolo de equilíbrio, não de rosto padrão.</p></div></article>
+  <article class="op"><canvas data-op="vitruviano" aria-hidden="true"></canvas><div><b>Opção 3</b><h2>Homem Vitruviano</h2><p>O círculo e o quadrado do desenho de Leonardo da Vinci: o corpo humano como medida de harmonia. Fala de rosto e de corpo.</p></div></article>
+  <article class="op"><canvas data-op="nefertiti" aria-hidden="true"></canvas><div><b>Opção 4</b><h2>Nefertiti</h2><p>O nome da rainha egípcia quer dizer “a bela chegou”. Aqui, o perfil dela numa medalha de ouro.</p></div></article>
+  <article class="op"><canvas data-op="kintsugi" aria-hidden="true"></canvas><div><b>Opção 5</b><h2>Kintsugi</h2><p>A arte japonesa de consertar a cerâmica com ouro e deixar as marcas à mostra: respeitar a sua história.</p></div></article>
+  <article class="op"><canvas data-op="no" aria-hidden="true"></canvas><div><b>Atual</b><h2>Nó de ouro</h2><p>Um fio só, sem começo nem fim. Para comparar com as outras.</p></div></article>
+</main>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ruído simples (para a pedra e o mármore)
+function h3(x, y, z) { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1440662683); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967295; }
+function vn(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf), c = (a, b, d) => h3(xi + a, yi + b, zi + d);
+  const x00 = c(0,0,0) + (c(1,0,0) - c(0,0,0)) * u, x10 = c(0,1,0) + (c(1,1,0) - c(0,1,0)) * u, x01 = c(0,0,1) + (c(1,0,1) - c(0,0,1)) * u, x11 = c(0,1,1) + (c(1,1,1) - c(0,1,1)) * u;
+  const y0 = x00 + (x10 - x00) * v, y1 = x01 + (x11 - x01) * v; return y0 + (y1 - y0) * w;
+}
+const fbm = (x, y, z, o = 5) => { let s = 0, a = .5, f = 1; for (let i = 0; i < o; i++) { s += a * vn(x * f, y * f, z * f); f *= 2; a *= .5; } return s; };
+
+const ouro = () => new THREE.MeshPhysicalMaterial({ color: 0xD9B46C, metalness: 1, roughness: .17, clearcoat: .7, clearcoatRoughness: .15 });
+
+function marmore(n = 512) {
+  const c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d"), im = g.createImageData(n, n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = x / n, v = y / n, t = fbm(u * 4, v * 4, 1.7), s = Math.abs(Math.sin((u * 1.6 + v * 2.4 + t * 2.6) * Math.PI * 2));
+    const k = Math.min(1, Math.pow(1 - s, 12) * .85 + Math.pow(1 - s, 3) * .1 + (fbm(u * 40, v * 40, 3, 3) - .5) * .08);
+    const i = (y * n + x) * 4; im.data[i] = 238 - 118 * k; im.data[i + 1] = 233 - 121 * k; im.data[i + 2] = 226 - 118 * k; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx;
+}
+
+const MONTAR = {
+  // 1. bloco de mármore bruto com a peça de ouro saindo de dentro
+  pedra(G) {
+    const tex = marmore(), mat = new THREE.MeshStandardMaterial({ map: tex, roughness: .55, metalness: 0 });
+    const geo = new THREE.IcosahedronGeometry(1, 22), p = geo.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i); const n = v.clone().normalize(), m = Math.max(Math.abs(n.x), Math.abs(n.y), Math.abs(n.z));
+      const q = n.clone().lerp(n.clone().divideScalar(m), .8).multiply(new THREE.Vector3(1.15, 1.32, .95));
+      q.addScaledVector(n, (fbm(n.x * 2.6 + 5, n.y * 2.6, n.z * 2.6) - .5) * .42 + (fbm(n.x * 11, n.y * 11, n.z * 11, 3) - .5) * .07);
+      p.setXYZ(i, q.x, q.y, q.z);
+    }
+    geo.computeVertexNormals();
+    const bloco = new THREE.Mesh(geo, mat); bloco.position.set(-.3, -.05, -.4); G.add(bloco);
+    const no = new THREE.Mesh(new THREE.TorusKnotGeometry(.86, .25, 320, 48, 2, 3), ouro());
+    no.position.set(.42, .12, .5); no.rotation.set(.4, -.5, .2); G.add(no);
+    for (let k = 0; k < 9; k++) { // lascas de mármore
+      const lg = new THREE.IcosahedronGeometry(.09 + h3(k, 2, 3) * .14, 0); const l = new THREE.Mesh(lg, mat);
+      l.position.set(-1.8 + h3(k, 7, 1) * 3.6, -1.75 + h3(k, 1, 9) * .25, -.6 + h3(k, 5, 5) * 1.6); l.rotation.set(k, k * 2, k * 3); G.add(l);
+    }
+    G.rotation.y = .35;
+    return t => { G.rotation.y = .35 + Math.sin(t * .4) * .35; no.rotation.y = -.5 + t * .3; };
+  },
+  // 2. espiral áurea com os quadrados que a formam
+  aurea(G) {
+    let x0 = 0, y0 = 0, x1 = 1, y1 = 1; const sq = [{ x: 0, y: 0, s: 1, d: "down" }], D = ["right", "up", "left", "down"];
+    for (let i = 1; i < 9; i++) {
+      const d = D[(i - 1) % 4]; let s, x, y;
+      if (d === "right") { s = y1 - y0; x = x1; y = y0; x1 += s; }
+      if (d === "up") { s = x1 - x0; x = x0; y = y1; y1 += s; }
+      if (d === "left") { s = y1 - y0; x = x0 - s; y = y0; x0 -= s; }
+      if (d === "down") { s = x1 - x0; x = x0; y = y0 - s; y0 -= s; }
+      sq.push({ x, y, s, d });
+    }
+    const esc = Math.min(3.9 / (x1 - x0), 3.5 / (y1 - y0)), cx0 = (x0 + x1) / 2, cy0 = (y0 + y1) / 2, P = (x, y) => new THREE.Vector3((x - cx0) * esc, (y - cy0) * esc, 0);
+    const pts = [];
+    sq.forEach((q, j) => {
+      let cx, cy, a0;
+      if (q.d === "right") { cx = q.x; cy = q.y + q.s; a0 = -Math.PI / 2; }
+      if (q.d === "up") { cx = q.x; cy = q.y; a0 = 0; }
+      if (q.d === "left") { cx = q.x + q.s; cy = q.y; a0 = Math.PI / 2; }
+      if (q.d === "down") { cx = q.x + q.s; cy = q.y + q.s; a0 = Math.PI; }
+      for (let k = j ? 1 : 0; k <= 30; k++) { const a = a0 + k / 30 * Math.PI / 2; pts.push(P(cx + Math.cos(a) * q.s, cy + Math.sin(a) * q.s)); }
+    });
+    const curva = new THREE.CatmullRomCurve3(pts), N = 900, geo = new THREE.TubeGeometry(curva, N, 1, 20, false), pos = geo.attributes.position;
+    for (let i = 0; i <= N; i++) {
+      const c = curva.getPointAt(i / N), r = .006 + .1 * Math.pow(i / N, 1.5);
+      for (let j = 0; j <= 20; j++) { const k = i * 21 + j; pos.setXYZ(k, c.x + (pos.getX(k) - c.x) * r, c.y + (pos.getY(k) - c.y) * r, c.z + (pos.getZ(k) - c.z) * r); }
+    }
+    geo.computeVertexNormals(); G.add(new THREE.Mesh(geo, ouro()));
+    const linha = new THREE.MeshBasicMaterial({ color: 0xE2C07A, transparent: true, opacity: .5 }), e = .014;
+    for (const q of sq) {
+      const a = P(q.x, q.y), b = P(q.x + q.s, q.y + q.s), w = b.x - a.x, hgt = b.y - a.y;
+      [[a.x + w / 2, a.y, w, e], [a.x + w / 2, b.y, w, e], [a.x, a.y + hgt / 2, e, hgt], [b.x, a.y + hgt / 2, e, hgt]].forEach(([x, y, ww, hh]) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(ww + e, hh + e, e), linha); m.position.set(x, y, -.05); G.add(m);
+      });
+    }
+    G.rotation.set(-.22, .2, 0);
+    return t => { G.rotation.y = .2 + Math.sin(t * .35) * .3; G.rotation.x = -.22 + Math.sin(t * .27) * .1; };
+  },
+  // 3. círculo e quadrado do Homem Vitruviano
+  vitruviano(G) {
+    const s = 2.85, R = .61 * s, m = ouro(), barra = (w, h, x, y) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .07), m); b.position.set(x, y, 0); return b; };
+    const Q = new THREE.Group(), e = .07; Q.add(barra(s + e, e, 0, s / 2), barra(s + e, e, 0, -s / 2), barra(e, s, -s / 2, 0), barra(e, s, s / 2, 0));
+    const C = new THREE.Mesh(new THREE.TorusGeometry(R, .045, 24, 220), m); C.position.y = -s / 2 + R;
+    const umbigo = new THREE.Mesh(new THREE.SphereGeometry(.07, 24, 16), m); umbigo.position.y = C.position.y;
+    const fio = new THREE.MeshBasicMaterial({ color: 0xE2C07A, transparent: true, opacity: .35 });
+    const eixo = new THREE.Mesh(new THREE.BoxGeometry(.012, s, .012), fio), linhaH = new THREE.Mesh(new THREE.BoxGeometry(s, .012, .012), fio);
+    linhaH.position.y = C.position.y;
+    G.add(Q, C, umbigo, eixo, linhaH); G.position.y = -.25;
+    return t => { Q.rotation.y = Math.sin(t * .5) * .2; C.rotation.y = -Math.sin(t * .5) * .2; C.rotation.x = Math.sin(t * .3) * .1; G.rotation.y = .12 + Math.sin(t * .2) * .12; };
+  },
+  // 4. perfil de Nefertiti numa medalha
+  nefertiti(G) {
+    const sh = new THREE.Shape(), V = (x, y) => new THREE.Vector2(x, y);
+    sh.moveTo(1.7, 0); sh.lineTo(8.3, 0);
+    sh.splineThru([V(7.75, 1.25), V(6.75, 2.15), V(6.45, 3.2), V(6.55, 4.15), V(7.15, 4.5), V(7.38, 4.78), V(7.42, 5.05), V(7.52, 5.32), V(7.36, 5.55), V(7.86, 6.02), V(7.4, 6.7), V(7.33, 7.05), V(7.25, 7.38)]);
+    sh.lineTo(6.6, 10.3); sh.lineTo(2.75, 9.55);
+    sh.splineThru([V(2.35, 8.55), V(2.9, 7.3), V(3.75, 6.25), V(4.1, 4.6), V(4.05, 3.15), V(2.6, 2.1), V(1.9, 1.2)]);
+    sh.lineTo(1.7, 0);
+    const k = .3, perfil = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .16, bevelEnabled: true, bevelThickness: .05, bevelSize: .035, bevelSegments: 5, curveSegments: 60 }), ouro());
+    perfil.scale.set(k, k, 1); perfil.position.set(-5 * k, -5.3 * k, .09);
+    const fosco = new THREE.MeshPhysicalMaterial({ color: 0xC9A35E, metalness: 1, roughness: .38, clearcoat: .3 });
+    const disco = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.05, .16, 160), fosco); disco.rotation.x = Math.PI / 2;
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(2.05, .09, 24, 200), ouro());
+    const aro2 = new THREE.Mesh(new THREE.TorusGeometry(1.86, .018, 12, 200), ouro()); aro2.position.z = .09;
+    const fx = new THREE.Shape(); fx.moveTo(7.2, 7.55); fx.lineTo(7.08, 7.98); fx.lineTo(2.42, 8.66); fx.lineTo(2.47, 8.27); fx.lineTo(7.2, 7.55);
+    const faixa = new THREE.Mesh(new THREE.ExtrudeGeometry(fx, { depth: .24, bevelEnabled: true, bevelThickness: .03, bevelSize: .02, bevelSegments: 3 }), ouro());
+    faixa.scale.set(k, k, 1); faixa.position.copy(perfil.position);
+    G.add(disco, aro, aro2, perfil, faixa);
+    return t => { G.rotation.y = Math.sin(t * .45) * .55; G.rotation.x = Math.sin(t * .3) * .12; };
+  },
+  // 5. tigela de cerâmica consertada com ouro
+  kintsugi(G) {
+    const n = 1024, cor = document.createElement("canvas"), met = document.createElement("canvas"); cor.width = cor.height = met.width = met.height = n;
+    const g = cor.getContext("2d"), gm = met.getContext("2d");
+    g.fillStyle = "#E8DFD2"; g.fillRect(0, 0, n, n); gm.fillStyle = "#000"; gm.fillRect(0, 0, n, n);
+    const im = g.getImageData(0, 0, n, n); for (let i = 0; i < im.data.length; i += 4) { const z = (h3(i, 3, 9) - .5) * 10; im.data[i] += z; im.data[i + 1] += z; im.data[i + 2] += z; } g.putImageData(im, 0, 0);
+    const fissura = (x, y, dy, passos, larg) => {
+      g.strokeStyle = "#D6B062"; gm.strokeStyle = "#fff"; g.lineWidth = gm.lineWidth = larg; g.lineCap = gm.lineCap = "round";
+      g.beginPath(); gm.beginPath(); g.moveTo(x, y); gm.moveTo(x, y);
+      for (let i = 0; i < passos; i++) {
+        x += (h3(x | 0, y | 0, i) - .5) * 46; y += dy * (10 + h3(i, x | 0, 7) * 16); g.lineTo(x, y); gm.lineTo(x, y);
+        if (h3(i, y | 0, x | 0) > .9 && larg > 3) fissura(x, y, dy, passos / 2 | 0, larg * .6);
+      }
+      g.stroke(); gm.stroke();
+    };
+    for (let k = 0; k < 7; k++) { const x = 60 + k * 140 + h3(k, 1, 1) * 60; fissura(x, n * .5, -1, 18, 7); fissura(x, n * .5, 1, 14, 6); }
+    const tCor = new THREE.CanvasTexture(cor), tMet = new THREE.CanvasTexture(met); tCor.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshStandardMaterial({ map: tCor, metalnessMap: tMet, metalness: 1, roughness: .32, side: THREE.DoubleSide });
+    const perfil = [[0, 0], [.85, 0], [.97, .07], [1.35, .45], [1.68, 1.05], [1.82, 1.36], [1.74, 1.39], [1.6, 1.12], [1.28, .55], [.85, .22], [0, .17]].map(([x, y]) => new THREE.Vector2(x, y));
+    const tigela = new THREE.Mesh(new THREE.LatheGeometry(perfil, 160), mat); tigela.position.y = -.85; tigela.scale.setScalar(1.25);
+    G.add(tigela); G.rotation.x = .38;
+    return t => { tigela.rotation.y = t * .25; };
+  },
+  // atual: nó de ouro
+  no(G) {
+    const m = new THREE.Mesh(new THREE.TorusKnotGeometry(1.25, .36, 420, 64, 2, 3), ouro()); m.scale.setScalar(.9); G.add(m);
+    return t => { m.rotation.x = .5 + t * .12; m.rotation.y = .6 + t * .18; };
+  },
+};
+
+const cenas = [];
+for (const cv of document.querySelectorAll("canvas[data-op]")) {
+  const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+  const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(35, 1, .1, 100); C.position.set(0, 0, 9);
+  const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
+  const luz = new THREE.DirectionalLight(0xffe2b0, 2.2); luz.position.set(3, 4, 5); S.add(luz, new THREE.AmbientLight(0x552030, .6));
+  const G = new THREE.Group(); S.add(G);
+  const anima = MONTAR[cv.dataset.op](G);
+  const cena = { cv, R, S, C, anima, vis: true };
+  const medir = () => { const r = cv.getBoundingClientRect(); R.setSize(Math.max(1, r.width), Math.max(1, r.height), false); C.aspect = r.width / r.height || 1; C.updateProjectionMatrix(); if (reduz) { anima(0); R.render(S, C); } };
+  new ResizeObserver(medir).observe(cv); medir();
+  new IntersectionObserver(([e]) => { cena.vis = e.isIntersecting; }).observe(cv);
+  cenas.push(cena);
+}
+const t0 = performance.now();
+(function loop() {
+  const t = reduz ? 0 : (performance.now() - t0) / 1000;
+  for (const c of cenas) if (c.vis) { c.anima(t); c.R.render(c.S, c.C); }
+  if (!reduz) requestAnimationFrame(loop);
+})();
+document.documentElement.dataset.pronto = "1";
+</script>
+</body>
+</html>
